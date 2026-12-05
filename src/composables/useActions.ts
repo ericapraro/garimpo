@@ -40,7 +40,7 @@ export async function copyText(text: string, message = 'Copiado') {
 
 export async function shareDeal(d: Deal) {
   const url = d.storeUrl && !d.storeUrl.includes('promobit.com.br/Redirect') ? d.storeUrl : d.dealUrl;
-  const text = `${d.title}\n${money(d.price)} na ${d.storeName}${d.coupon ? `\nCupom: ${d.coupon}` : ''}`;
+  const text = `${d.title}\n${money(d.price)} (${d.storeName})${d.coupon ? `\nCupom: ${d.coupon}` : ''}`;
   try {
     if (native) {
       await Share.share({ title: d.title, text, url, dialogTitle: 'Compartilhar oferta' });

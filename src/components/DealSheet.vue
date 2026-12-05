@@ -32,6 +32,21 @@
           </div>
         </dl>
 
+        <div v-if="deal.conditions?.length" class="conds">
+          <span v-for="c in deal.conditions" :key="c" class="cond"><q-icon name="info" size="16px" />{{ c }}</span>
+        </div>
+
+        <div v-if="region.regional" class="region" :class="fit">
+          <q-icon name="location_on" size="22px" />
+          <div>
+            <strong>{{ regionTitle }}</strong>
+            <p>{{ regionText }}</p>
+            <button v-if="!prefs.uf" type="button" :disabled="detecting" @click="detect(true)">
+              {{ detecting ? 'Procurando…' : 'Usar minha localização' }}
+            </button>
+          </div>
+        </div>
+
         <p v-if="deal.pack.variations" class="note">
           <q-icon name="palette" size="18px" />
           O preço pode mudar conforme cor, tamanho ou modelo. Confira a opção na loja.
@@ -41,12 +56,25 @@
           <span class="code">{{ deal.coupon }}</span>
           <span class="copy"><q-icon name="content_copy" size="18px" />Copiar cupom</span>
         </button>
+
+        <section v-if="details.loading || details.description" class="desc">
+          <h3>Descrição de quem postou</h3>
+          <div v-if="details.loading" class="desc-sk">
+            <i /><i /><i />
+          </div>
+          <template v-else>
+            <p :class="{ clamp: !expanded }">{{ details.description }}</p>
+            <button v-if="(details.description?.length ?? 0) > 280" type="button" class="more" @click="expanded = !expanded">
+              {{ expanded ? 'Ver menos' : 'Ver mais' }}
+            </button>
+          </template>
+        </section>
       </div>
 
       <div class="actions">
         <button type="button" class="btn-store" @click="openStore">
           <q-icon name="open_in_new" size="20px" />
-          Abrir na {{ deal.storeName }}
+          Abrir na loja
         </button>
         <div class="row-actions">
           <button type="button" class="btn-ghost" @click="openUrl(deal.dealUrl)">
@@ -65,11 +93,14 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
 import DealThumb from './DealThumb.vue';
 import PriceTag from './PriceTag.vue';
 import { copyText, openUrl, shareDeal, tap, toast } from '@/composables/useActions';
 import { useBackClose } from '@/composables/useBackStack';
+import { useRegion } from '@/composables/useRegion';
+import { mergeRegion, NO_REGION, regionFit, UFS, type RegionInfo } from '@/services/region';
+import { fetchDetails } from '@/services/sources/details';
 import { storeColor } from '@/services/stores';
 import { money, number, timeAgo } from '@/services/text';
 import type { Deal } from '@/services/types';
@@ -81,6 +112,48 @@ const props = defineProps<{ deal: Deal | null }>();
 useBackClose(open);
 
 const prefs = usePrefs();
+const { detect, detecting } = useRegion();
+
+const expanded = ref(false);
+const details = reactive<{ loading: boolean; description: string | null; region: RegionInfo }>({
+  loading: false,
+  description: null,
+  region: NO_REGION,
+});
+
+watch(
+  () => [open.value, props.deal?.id] as const,
+  async ([isOpen]) => {
+    const d = props.deal;
+    if (!isOpen || !d) return;
+    expanded.value = false;
+    details.loading = true;
+    details.description = null;
+    details.region = NO_REGION;
+    const res = await fetchDetails(d);
+    if (props.deal?.id !== d.id) return;
+    details.description = res.description;
+    details.region = res.region;
+    details.loading = false;
+  },
+  { immediate: true },
+);
+
+const region = computed(() => mergeRegion(props.deal?.region ?? NO_REGION, details.region));
+const fit = computed(() => regionFit(region.value, prefs.uf));
+const ufText = computed(() => region.value.ufs.join(' / '));
+const regionTitle = computed(() => {
+  if (fit.value === 'mine') return `Preço de ${ufText.value}, o seu estado`;
+  return ufText.value ? `Preço de ${ufText.value}` : 'Preço regional';
+});
+const regionText = computed(() => {
+  const mine = prefs.uf ? UFS[prefs.uf] : null;
+  if (fit.value === 'mine') return 'Quem postou estava na sua região, mas o valor ainda pode mudar por cidade ou CEP.';
+  if (fit.value === 'other')
+    return `Você está em ${mine}. Aí o valor pode ser outro, ou o produto pode não estar disponível. Confira na loja com o seu CEP.`;
+  if (ufText.value) return 'Defina sua região para comparar. Na loja, informe seu CEP para ver o valor certo.';
+  return 'O valor muda conforme a região e quem postou não disse qual. Confira na loja com o seu CEP.';
+});
 const saved = computed(() => !!props.deal && prefs.isSaved(props.deal.id));
 const ago = computed(() => (props.deal ? timeAgo(props.deal.publishedAt) : ''));
 
@@ -222,6 +295,143 @@ function toggleSave() {
 
   &.hot dd {
     color: var(--brasa);
+  }
+}
+
+.conds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.cond {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 9px;
+  background: var(--rocha);
+  color: #c9d6d0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.region {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--ouro-fundo);
+  color: var(--ouro-claro);
+
+  .q-icon {
+    flex: none;
+  }
+
+  strong {
+    display: block;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  p {
+    margin: 4px 0 0;
+    font-size: 13.5px;
+    line-height: 1.45;
+    color: var(--agua);
+    opacity: 0.85;
+  }
+
+  button {
+    margin-top: 10px;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid currentColor;
+    background: transparent;
+    color: inherit;
+    font-weight: 650;
+    cursor: pointer;
+  }
+
+  &.mine {
+    background: var(--musgo-fundo);
+    color: var(--musgo);
+  }
+
+  &.other {
+    background: var(--brasa-fundo);
+    color: #ffb09d;
+  }
+}
+
+.desc {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--veio);
+
+  h3 {
+    margin: 0 0 8px;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: 0;
+    color: var(--lodo);
+  }
+
+  p {
+    margin: 0;
+    white-space: pre-line;
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: var(--agua);
+
+    &.clamp {
+      display: -webkit-box;
+      -webkit-line-clamp: 6;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+  }
+
+  .more {
+    margin-top: 6px;
+    padding: 6px 0;
+    border: 0;
+    background: none;
+    color: var(--ouro);
+    font-weight: 650;
+    cursor: pointer;
+  }
+}
+
+.desc-sk {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  i {
+    height: 11px;
+    border-radius: 6px;
+    background: var(--rocha);
+    animation: pulse 1.2s ease-in-out infinite;
+
+    &:nth-child(2) {
+      width: 88%;
+    }
+
+    &:nth-child(3) {
+      width: 60%;
+    }
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
   }
 }
 

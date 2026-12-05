@@ -47,6 +47,14 @@
           <q-icon name="confirmation_number" size="14px" />
           {{ deal.coupon }}
         </button>
+        <span v-if="fit !== 'none'" class="tag reg" :class="fit">
+          <q-icon name="location_on" size="14px" />
+          {{ regionLabel }}
+        </span>
+        <span v-if="deal.conditions?.length" class="tag cond">
+          <q-icon name="info" size="14px" />
+          {{ deal.conditions[0] }}
+        </span>
         <span v-if="deal.freeShipping" class="tag ship">
           <q-icon name="local_shipping" size="14px" />
           Frete grátis
@@ -63,14 +71,24 @@ import { computed } from 'vue';
 import DealThumb from './DealThumb.vue';
 import PriceTag from './PriceTag.vue';
 import { copyText } from '@/composables/useActions';
+import { NO_REGION, regionFit } from '@/services/region';
 import { storeColor } from '@/services/stores';
+import { usePrefs } from '@/stores/prefs';
 import { money, number, timeAgo } from '@/services/text';
 import type { Deal } from '@/services/types';
 
 const props = defineProps<{ deal: Deal; saved?: boolean; now?: number }>();
 const emit = defineEmits<{ open: []; hold: [] }>();
 
+const prefs = usePrefs();
 const color = computed(() => storeColor(props.deal.storeKey));
+const fit = computed(() => regionFit(props.deal.region ?? NO_REGION, prefs.uf));
+const regionLabel = computed(() => {
+  const ufs = (props.deal.region ?? NO_REGION).ufs.join('/');
+  if (fit.value === 'mine') return `Preço de ${ufs}`;
+  if (fit.value === 'other') return `Só ${ufs}`;
+  return ufs ? `Regional ${ufs}` : 'Preço regional';
+});
 const ago = computed(() => timeAgo(props.deal.publishedAt, props.now));
 const hot = computed(() => (props.deal.heatKind === 'degrees' ? props.deal.heat >= 500 : props.deal.heat >= 30));
 const heatLabel = computed(() => (props.deal.heatKind === 'degrees' ? `${props.deal.heat}°` : number(props.deal.heat)));
@@ -80,7 +98,16 @@ const perMeasure = computed(() => {
   return `${money(measurePrice)}/${pack.measure.unit}`;
 });
 const hasTags = computed(
-  () => !!(props.deal.pack.label || perMeasure.value || props.deal.pack.variations || props.deal.coupon || props.deal.freeShipping),
+  () =>
+    !!(
+      props.deal.pack.label ||
+      perMeasure.value ||
+      props.deal.pack.variations ||
+      props.deal.coupon ||
+      props.deal.freeShipping ||
+      fit.value !== 'none' ||
+      props.deal.conditions?.length
+    ),
 );
 
 function onHold() {
@@ -240,6 +267,26 @@ function onHold() {
 .ship {
   background: var(--rocha);
   color: var(--lodo);
+}
+
+.reg {
+  background: var(--ouro-fundo);
+  color: var(--ouro-claro);
+
+  &.mine {
+    background: var(--musgo-fundo);
+    color: var(--musgo);
+  }
+
+  &.other {
+    background: var(--brasa-fundo);
+    color: #ffb09d;
+  }
+}
+
+.cond {
+  background: var(--rocha);
+  color: #c9d6d0;
 }
 
 .saved {

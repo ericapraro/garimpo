@@ -11,6 +11,8 @@ Vue 3 + Quasar + TypeScript + Pinia, empacotado com Capacitor 9.
 - **Kits e variações**: lê o título e entende `Kit 6`, `12x500ml`, `32 rolos`, `10 pares`, `Leve 3 pague 2`, `várias cores`, `do 38 ao 44`, "a partir de"
   - mostra preço por unidade (`R$ 4,98 cada`) e por kg/litro quando faz sentido
   - ordenação por **preço por unidade**, filtro "só kits" / "sem kits", esconder "a partir de"
+- **Preço regional**: lê o estado pela localização do aparelho (ou você escolhe nos filtros) e marca ofertas regionais. As de outro estado (ex.: "[SP]") ficam escondidas; as sem estado ganham o aviso "Preço regional". No detalhe aparece a descrição de quem postou e o que fazer (conferir com seu CEP)
+- **Condições do preço**: "Só com Prime", "Só no app", "Só na 1ª compra"... (tags do Promobit e marcações no título)
 - Busca com `-exclusão` e `"frase exata"`: `ssd 1tb -usado "nvme"`
 - Filtros de preço, desconto mínimo, só cupom, só frete grátis, palavras para esconder (`usado`, `vitrine`...)
 - Ordenar por recentes, mais quentes, menor preço, maior desconto, preço por unidade
@@ -57,6 +59,7 @@ Abrindo `dist/spa` num servidor qualquer (sem o proxy), o app entra em modo demo
 | Paleta, fontes, tokens | `src/css/app.scss`, `src/css/quasar.variables.scss` |
 | Lojas conhecidas (nome, cor, slug do Promobit) | `src/services/stores.ts` |
 | Detecção de kits/variações | `src/services/pack.ts` (+ `tests/pack.test.ts`) |
+| Preço regional, condições, estado | `src/services/region.ts`, `src/services/location.ts` (+ `tests/region.test.ts`) |
 | Leitura do Pelando / Promobit | `src/services/sources/` |
 | Filtros e ordenação | `src/services/filter.ts` |
 | Tela principal | `src/pages/DealsPage.vue` |
@@ -70,3 +73,7 @@ Abrindo `dist/spa` num servidor qualquer (sem o proxy), o app entra em modo demo
 Nenhuma das duas tem API pública oficial: se mudarem o site, o parser pode precisar de ajuste. O app falha de forma isolada (se uma fonte cair, mostra a outra e avisa).
 
 O que aparece são as promoções que a comunidade postou, não o catálogo inteiro de cada loja.
+
+**Preço regional:** as fontes publicam um único preço, o de quem postou. Não existe "o preço da sua região" nos dados, então o app não corrige o valor: ele identifica a oferta regional, compara com o seu estado e esconde ou avisa. O valor certo só aparece na loja, com o seu CEP.
+
+A localização é aproximada e só serve para descobrir o estado (via OpenStreetMap/Nominatim). Nada é enviado para outro lugar.

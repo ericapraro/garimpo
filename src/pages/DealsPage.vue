@@ -72,8 +72,15 @@
 
       <template v-else-if="deals.visible.length">
         <div class="count-line">
-          <span class="num">{{ deals.visible.length }} {{ deals.visible.length === 1 ? 'oferta' : 'ofertas' }}</span>
+          <span class="num">
+            {{ deals.visible.length }} {{ deals.visible.length === 1 ? 'oferta' : 'ofertas' }}
+            <template v-if="deals.hiddenByRegion">({{ deals.hiddenByRegion }} de outros estados escondidas)</template>
+          </span>
           <span v-if="deals.loading" class="loading-dot">Atualizando</span>
+          <button v-else type="button" class="uf-btn" @click="filtersOpen = true">
+            <q-icon :name="prefs.uf ? 'location_on' : 'location_off'" size="16px" />
+            {{ prefs.uf ?? 'Definir região' }}
+          </button>
         </div>
         <q-infinite-scroll :offset="600" :disable="!deals.hasMore" @load="onLoad">
           <div class="list">
@@ -125,6 +132,8 @@ import NuggetMark from '@/components/NuggetMark.vue';
 import SortTabs from '@/components/SortTabs.vue';
 import StoreBar from '@/components/StoreBar.vue';
 import { tap, toast } from '@/composables/useActions';
+import { useRegion } from '@/composables/useRegion';
+import { isNative } from '@/services/http';
 import { activeFilterCount } from '@/services/filter';
 import { timeAgo } from '@/services/text';
 import type { Deal } from '@/services/types';
@@ -135,6 +144,7 @@ defineOptions({ name: 'DealsPage' });
 
 const deals = useDeals();
 const prefs = usePrefs();
+const region = useRegion();
 
 const draft = ref(deals.query);
 const remoteQuery = ref(deals.query);
@@ -267,6 +277,7 @@ onMounted(() => {
   clock = setInterval(() => (now.value = Date.now()), 30_000);
   if (new URLSearchParams(location.search).has('demo')) deals.enableDemo();
   else void refresh();
+  if (isNative) void region.onLaunch();
 });
 
 onBeforeUnmount(() => {
@@ -505,8 +516,31 @@ onBeforeUnmount(() => {
   color: var(--lodo);
 }
 
+.count-line {
+  align-items: center;
+}
+
 .loading-dot {
   color: var(--ouro);
+}
+
+.uf-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--veio-forte);
+  background: none;
+  color: var(--agua);
+  font-size: 12.5px;
+  font-weight: 650;
+  cursor: pointer;
+
+  .q-icon {
+    color: var(--ouro);
+  }
 }
 
 .end {

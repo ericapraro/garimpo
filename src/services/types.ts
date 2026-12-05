@@ -1,3 +1,5 @@
+import type { RegionInfo } from './region';
+
 export type SourceId = 'pelando' | 'promobit';
 
 export interface PackInfo {
@@ -46,6 +48,10 @@ export interface Deal {
   unitPrice: number;
   /** Preço por kg/L, quando dá pra calcular */
   measurePrice: number | null;
+  /** Preço regional? Pra quais estados? */
+  region: RegionInfo;
+  /** Condições pro preço valer: Prime, app, 1ª compra... */
+  conditions: string[];
   active: boolean;
 }
 
@@ -70,4 +76,6 @@ export interface Filters {
   onlyCoupon: boolean;
   onlyFreeShipping: boolean;
   hiddenTerms: string[];
+  /** Esconde ofertas regionais marcadas para outro estado */
+  hideOtherRegions: boolean;
 }

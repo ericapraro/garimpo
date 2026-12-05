@@ -20,6 +20,7 @@
     "@capacitor/browser": "^9.0.2",
     "@capacitor/clipboard": "^9.0.2",
     "@capacitor/core": "^9.1.0",
+    "@capacitor/geolocation": "^9.0.0",
     "@capacitor/haptics": "^9.0.0",
     "@capacitor/share": "^9.0.2",
     "@capacitor/splash-screen": "^9.0.2",

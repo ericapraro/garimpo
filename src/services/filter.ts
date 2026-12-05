@@ -1,4 +1,5 @@
 import { fold, matchesQuery, type ParsedQuery } from './text';
+import { regionFit } from './region';
 import type { Deal, Filters, SortKey } from './types';
 
 export const DEFAULT_FILTERS: Filters = {
@@ -12,6 +13,7 @@ export const DEFAULT_FILTERS: Filters = {
   onlyCoupon: false,
   onlyFreeShipping: false,
   hiddenTerms: [],
+  hideOtherRegions: true,
 };
 
 /** Quantos filtros estão mexidos (para o contador do botão) */
@@ -29,8 +31,9 @@ export function activeFilterCount(f: Filters): number {
   return n;
 }
 
-export function passes(d: Deal, f: Filters, q: ParsedQuery, opts: { ignoreStores?: boolean } = {}): boolean {
+export function passes(d: Deal, f: Filters, q: ParsedQuery, opts: { ignoreStores?: boolean; userUf?: string | null } = {}): boolean {
   if (!d.active) return false;
+  if (f.hideOtherRegions && d.region && regionFit(d.region, opts.userUf ?? null) === 'other') return false;
   if (!f.sources.includes(d.source) && !d.alsoOn.some((s) => f.sources.includes(s))) return false;
   if (!opts.ignoreStores && f.stores.length && !f.stores.includes(d.storeKey)) return false;
   if (f.priceMin != null && d.price < f.priceMin) return false;

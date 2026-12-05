@@ -1,4 +1,5 @@
 import { parsePack, unitPriceOf, measurePriceOf } from '../pack';
+import { mergeRegion, parseConditions, regionFromTitle } from '../region';
 import { resolveStore } from '../stores';
 import { fold } from '../text';
 import type { Deal, SourceId } from '../types';
@@ -22,6 +23,8 @@ export interface RawDeal {
   heat?: number;
   publishedAt?: string | null;
   active?: boolean;
+  /** Tags da fonte (Promobit): "AMAZON PRIME", "LOJAS FÍSICAS"... */
+  tags?: string[];
 }
 
 export function makeDeal(r: RawDeal): Deal | null {
@@ -36,6 +39,9 @@ export function makeDeal(r: RawDeal): Deal | null {
   const store = resolveStore(r.storeName, r.storeDomain);
   const pack = parsePack(title, !!r.startingAt);
   const heat = Math.max(0, Math.round(r.heat ?? 0));
+  const tags = r.tags ?? [];
+  const localOnly = tags.some((t) => /lojas f[ií]sicas|retirar na loja/i.test(t));
+  const region = mergeRegion(regionFromTitle(title), { regional: localOnly, ufs: [] });
 
   return {
     id: `${r.source}:${r.rawId}`,
@@ -61,6 +67,8 @@ export function makeDeal(r: RawDeal): Deal | null {
     pack,
     unitPrice: unitPriceOf(r.price, pack),
     measurePrice: measurePriceOf(r.price, pack),
+    region,
+    conditions: parseConditions(title, tags),
     active: r.active !== false,
   };
 }
@@ -103,6 +111,8 @@ export function mergeDeals(existing: Deal[], incoming: Deal[]): Deal[] {
         image: keep.image ?? other.image,
         imageLarge: keep.imageLarge ?? other.imageLarge,
         score: Math.max(keep.score, other.score),
+        region: mergeRegion(keep.region, other.region),
+        conditions: [...new Set([...keep.conditions, ...other.conditions])],
       };
       byId.delete(twin.id);
       byId.set(merged.id, merged);

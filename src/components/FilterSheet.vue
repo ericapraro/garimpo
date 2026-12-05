@@ -28,6 +28,33 @@
         </section>
 
         <section>
+          <h3>Sua região</h3>
+          <p class="hint">Pelando e Promobit mostram o preço de quem postou. Ofertas regionais ganham um aviso, e as de outro estado podem ficar escondidas.</p>
+          <div class="region-row">
+            <label class="uf-select">
+              <q-icon name="location_on" size="20px" />
+              <select :value="prefs.uf ?? ''" aria-label="Seu estado" @change="onUf">
+                <option value="">Escolha o estado</option>
+                <option v-for="(name, code) in UFS" :key="code" :value="code">{{ name }} ({{ code }})</option>
+              </select>
+              <q-icon name="expand_more" size="20px" />
+            </label>
+            <button type="button" class="g-pill" :disabled="detecting" @click="detect(true)">
+              <q-icon name="my_location" size="18px" />
+              {{ detecting ? 'Procurando…' : 'Localizar' }}
+            </button>
+          </div>
+          <p v-if="prefs.ufSource" class="hint src">{{ prefs.ufSource === 'gps' ? 'Pela localização do aparelho.' : 'Escolhido por você.' }}</p>
+          <label class="switch">
+            <span>
+              Esconder regionais de outros estados
+              <small>Quando quem postou disse para qual estado é o preço</small>
+            </span>
+            <q-toggle v-model="f.hideOtherRegions" color="primary" />
+          </label>
+        </section>
+
+        <section>
           <h3>Preço</h3>
           <div class="price-inputs">
             <label class="money">
@@ -128,6 +155,8 @@
 import { computed, ref } from 'vue';
 import { tap } from '@/composables/useActions';
 import { useBackClose } from '@/composables/useBackStack';
+import { useRegion } from '@/composables/useRegion';
+import { UFS } from '@/services/region';
 import { activeFilterCount } from '@/services/filter';
 import { storeColor } from '@/services/stores';
 import type { KitMode, SourceId } from '@/services/types';
@@ -147,6 +176,12 @@ const kitOptions: Array<{ value: KitMode; label: string }> = [
   { value: 'only', label: 'Só kits' },
   { value: 'hide', label: 'Sem kits' },
 ];
+
+const { detect, detecting, setManual } = useRegion();
+
+function onUf(e: Event) {
+  setManual((e.target as HTMLSelectElement).value || null);
+}
 
 const term = ref('');
 const SUGGESTED = ['usado', 'recondicionado', 'vitrine', 'seminovo', 'cartão'];
@@ -186,7 +221,6 @@ function removeTerm(t: string) {
 function clear() {
   tap('medium');
   prefs.resetFilters();
-  f.value.hiddenTerms = [];
 }
 </script>
 
@@ -408,6 +442,59 @@ h3 {
       opacity: 0.4;
     }
   }
+}
+
+.region-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+
+  .g-pill {
+    height: 50px;
+    flex: none;
+  }
+}
+
+.uf-select {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 50px;
+  padding: 0 12px;
+  border-radius: 14px;
+  background: var(--rocha);
+  color: var(--ouro);
+
+  select {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--agua);
+    font: inherit;
+    font-weight: 600;
+    appearance: none;
+    cursor: pointer;
+  }
+
+  option {
+    background: var(--cascalho);
+    color: var(--agua);
+  }
+
+  .q-icon:last-child {
+    color: var(--lodo);
+    pointer-events: none;
+  }
+}
+
+.src {
+  margin: 8px 0 0;
 }
 
 .suggest {

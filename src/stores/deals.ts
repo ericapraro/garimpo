@@ -3,6 +3,7 @@ import { computed, ref, shallowRef } from 'vue';
 import { isNative } from '@/services/http';
 import { mockDeals } from '@/services/mock';
 import { passes, sortDeals } from '@/services/filter';
+import { regionFit } from '@/services/region';
 import { mergeDeals } from '@/services/sources/deal';
 import { pelandoFeed, pelandoSearch } from '@/services/sources/pelando';
 import { promobitHome, promobitStore } from '@/services/sources/promobit';
@@ -13,7 +14,7 @@ import { usePrefs } from './prefs';
 
 type Status = 'idle' | 'loading' | 'ok' | 'error';
 
-const CACHE = 'garimpo:cache:v1';
+const CACHE = 'garimpo:cache:v2';
 const MAX_ITEMS = 600;
 
 function readCache(): { items: Deal[]; at: number } | null {
@@ -47,16 +48,23 @@ export const useDeals = defineStore('deals', () => {
 
   const visible = computed(() =>
     sortDeals(
-      items.value.filter((d) => passes(d, prefs.filters, parsed.value)),
+      items.value.filter((d) => passes(d, prefs.filters, parsed.value, { userUf: prefs.uf })),
       prefs.sort,
     ),
   );
+
+  /** Quantas ficaram de fora por serem regionais de outro estado */
+  const hiddenByRegion = computed(() => {
+    if (!prefs.filters.hideOtherRegions || !prefs.uf) return 0;
+    const f = { ...prefs.filters, hideOtherRegions: false };
+    return items.value.filter((d) => d.region && regionFit(d.region, prefs.uf) === 'other' && passes(d, f, parsed.value, { userUf: prefs.uf })).length;
+  });
 
   /** Lojas presentes no que foi carregado, com quantas ofertas cada (respeitando os outros filtros) */
   const storeCounts = computed(() => {
     const counts = new Map<string, { key: string; name: string; count: number }>();
     for (const d of items.value) {
-      if (!passes(d, prefs.filters, parsed.value, { ignoreStores: true })) continue;
+      if (!passes(d, prefs.filters, parsed.value, { ignoreStores: true, userUf: prefs.uf })) continue;
       const c = counts.get(d.storeKey) ?? { key: d.storeKey, name: d.storeName, count: 0 };
       c.count++;
       counts.set(d.storeKey, c);
@@ -196,6 +204,7 @@ export const useDeals = defineStore('deals', () => {
   return {
     items,
     visible,
+    hiddenByRegion,
     storeCounts,
     storeOptions,
     status,

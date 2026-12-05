@@ -17,11 +17,14 @@ const raw: Array<Omit<RawDeal, 'dealUrl'> & { dealUrl?: string }> = [
   { source: 'pelando', rawId: 'm10', title: 'Air Fryer Mondial Family 4L 1500W', price: 279.9, oldPrice: 449.9, storeName: 'Casas Bahia', heat: 980, publishedAt: ago(95), freeShipping: true, storeUrl: 'https://www.casasbahia.com.br' },
   { source: 'promobit', rawId: 'm11', title: 'Água Mineral sem gás 12x500ml', price: 15.9, storeName: 'Amazon', heat: 22, publishedAt: ago(120) },
   { source: 'pelando', rawId: 'm12', title: 'Tênis Olympikus Corre 3 Masculino do 38 ao 44', price: 249.99, discountPct: 37, storeName: 'Netshoes', heat: 510, publishedAt: ago(140), coupon: 'CORRE15', storeUrl: 'https://www.netshoes.com.br' },
-  { source: 'pelando', rawId: 'm13', title: 'Controle Sem Fio Xbox Series Carbon Black', price: 359, oldPrice: 499, storeName: 'Amazon', heat: 1520, publishedAt: ago(170), storeUrl: 'https://www.amazon.com.br' },
+  { source: 'promobit', rawId: 'm13', title: 'Controle Sem Fio Xbox Series Carbon Black', price: 359, oldPrice: 499, storeName: 'Amazon', heat: 152, publishedAt: ago(170), tags: ['AMAZON PRIME'] },
   { source: 'promobit', rawId: 'm14', title: 'Fralda Pampers Confort Sec G 80 unidades', price: 89.9, oldPrice: 129.9, storeName: 'Mercado Livre', heat: 35, publishedAt: ago(200), coupon: 'FRALDA10' },
   { source: 'pelando', rawId: 'm15', title: 'Cabo USB-C 1m Baseus 100W', price: 12.38, discountPct: 55, storeName: 'AliExpress', heat: 190, publishedAt: ago(230), storeUrl: 'https://pt.aliexpress.com' },
   { source: 'pelando', rawId: 'm16', title: 'Leve 3 pague 2 Cuecas Boxer Lupo Microfibra', price: 59.8, storeName: 'Shopee', heat: 140, publishedAt: ago(260), storeUrl: 'https://shopee.com.br' },
   { source: 'promobit', rawId: 'm17', title: 'Monitor LG UltraGear 27" IPS 180Hz 1ms', price: 899, oldPrice: 1299, storeName: 'KaBuM!', heat: 64, publishedAt: ago(300) },
+  { source: 'pelando', rawId: 'm19', title: '[REGIONAL] Sabão em Pó Omo Lavagem Perfeita 2,2kg [SP]', price: 19.9, discountPct: 41, storeName: 'Carrefour', heat: 640, publishedAt: ago(7), storeUrl: 'https://www.carrefour.com.br' },
+  { source: 'pelando', rawId: 'm20', title: '[RJ] Kit Cerveja Brahma Duplo Malte 12 latas 350ml', price: 36.9, discountPct: 25, storeName: 'Americanas', heat: 380, publishedAt: ago(9), storeUrl: 'https://www.americanas.com.br' },
+  { source: 'pelando', rawId: 'm21', title: '(Regional) Arroz Tio João Tipo 1 5kg', price: 22.9, storeName: 'Amazon', heat: 450, publishedAt: ago(14), storeUrl: 'https://www.amazon.com.br' },
   { source: 'pelando', rawId: 'm18', title: 'Whey Protein Concentrado Growth 1kg', price: 99.9, discountPct: 28, storeName: 'Mercado Livre', heat: 700, publishedAt: ago(340), freeShipping: true, storeUrl: 'https://www.mercadolivre.com.br' },
 ];
 

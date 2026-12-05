@@ -48,6 +48,8 @@ function toDeal(o: Obj): Deal | null {
   const status = (str(pick(o, 'offerStatusName')) ?? '').toUpperCase();
   if (DEAD.has(status)) return null;
   const img = photo(str(pick(o, 'offerPhoto')));
+  const rawTags = pick(o, 'offerTags');
+  const tags = Array.isArray(rawTags) ? rawTags.map((t) => str((t as Obj)?.name) ?? '').filter(Boolean) : [];
   return makeDeal({
     source: 'promobit',
     rawId: String(id),
@@ -63,7 +65,8 @@ function toDeal(o: Obj): Deal | null {
     storeUrl: `${SITE}/Redirect/to/${String(id)}/`,
     dealUrl: slug ? `${SITE}/oferta/${slug.replace(/^\/+|\/+$/g, '')}/` : `${SITE}/oferta/${String(id)}/`,
     coupon: coupon(pick(o, 'offerCoupon')),
-    freeShipping: /frete gr[aá]tis/i.test(title) || pick(o, 'offerFreeShipping') === true,
+    freeShipping: /frete gr[aá]tis/i.test(title) || pick(o, 'offerFreeShipping') === true || tags.some((t) => /frete gr[aá]tis/i.test(t)),
+    tags,
     heat: num(pick(o, 'offerLikes')) ?? 0,
     publishedAt: str(pick(o, 'offerPublished')),
   });
