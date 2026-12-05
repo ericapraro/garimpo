@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Garimpo</string>
+    <string name="title_activity_main">Garimpo</string>
+    <string name="package_name">dev.eric.garimpo</string>
+    <string name="custom_url_scheme">dev.eric.garimpo</string>
+</resources>

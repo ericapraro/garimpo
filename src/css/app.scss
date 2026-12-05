@@ -1,0 +1,222 @@
+// ─── Tokens ──────────────────────────────────────────────────────────────
+:root {
+  --leito: #0d1513;      // fundo
+  --cascalho: #15201d;   // superfície
+  --rocha: #1c2a26;      // superfície elevada
+  --veio: #243530;       // linhas
+  --veio-forte: #34483f;
+  --agua: #e9f0ec;       // texto
+  --lodo: #8da29a;       // texto secundário
+  --lodo-2: #667a72;     // ícones discretos
+
+  --ouro: #e9b949;
+  --ouro-claro: #f6d98a;
+  --ouro-fundo: rgba(233, 185, 73, 0.13);
+  --brasa: #ff7a5c;
+  --brasa-fundo: rgba(255, 122, 92, 0.13);
+  --musgo: #8bd3b0;
+  --musgo-fundo: rgba(139, 211, 176, 0.12);
+
+  --r-s: 8px;
+  --r-m: 14px;
+  --r-l: 24px;
+
+  --f-ui: 'Figtree Variable', system-ui, sans-serif;
+  --f-display: 'Bricolage Grotesque Variable', var(--f-ui);
+
+  --safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --safe-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+}
+
+// ─── Base ────────────────────────────────────────────────────────────────
+html,
+body {
+  background: var(--leito);
+  color: var(--agua);
+  font-family: var(--f-ui);
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+
+body {
+  font-size: 15px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--ouro);
+  color: var(--leito);
+}
+
+.num {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.display {
+  font-family: var(--f-display);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ouro);
+  outline-offset: 2px;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+// Botão "pílula" reaproveitado em chips, abas e filtros
+.g-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--veio-forte);
+  background: transparent;
+  color: var(--agua);
+  font-size: 14px;
+  font-weight: 560;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+
+  &:active {
+    transform: scale(0.97);
+  }
+
+  &[aria-pressed='true'],
+  &.is-on {
+    background: var(--ouro);
+    border-color: var(--ouro);
+    color: var(--leito);
+  }
+
+  .count {
+    font-size: 12px;
+    font-weight: 600;
+    opacity: 0.7;
+  }
+}
+
+.store-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.25);
+}
+
+// Rolagem horizontal sem barra
+.h-scroll {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-padding: 0 16px;
+  padding: 0 16px;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+// ─── Sheets (q-dialog position=bottom) ──────────────────────────────────
+.g-sheet {
+  width: 100%;
+  max-width: 640px !important;
+  max-height: calc(92vh - var(--safe-top)) !important;
+  background: var(--cascalho);
+  border-radius: var(--r-l) var(--r-l) 0 0 !important;
+  border-top: 1px solid var(--veio-forte);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.5);
+
+  .grip {
+    width: 40px;
+    height: 4px;
+    border-radius: 4px;
+    background: var(--veio-forte);
+    margin: 10px auto 4px;
+    flex: none;
+  }
+}
+
+.q-dialog__backdrop.fixed-full {
+  background: rgba(5, 10, 9, 0.72);
+}
+
+// ─── Notify ──────────────────────────────────────────────────────────────
+.q-notification.g-toast {
+  background: var(--agua) !important;
+  color: var(--leito) !important;
+  border-radius: 999px;
+  min-height: 44px;
+  padding: 0 18px;
+  font-weight: 600;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  margin-top: calc(10px + var(--safe-top));
+
+  .q-icon {
+    color: var(--leito);
+    font-size: 20px;
+    font-variation-settings: 'FILL' 1;
+  }
+}
+
+// ─── Controles do Quasar com a paleta ───────────────────────────────────
+.q-slider__track {
+  background: var(--veio-forte);
+}
+
+.q-toggle__track {
+  opacity: 1 !important;
+  background: var(--veio-forte);
+}
+
+.q-toggle__inner--truthy .q-toggle__track {
+  background: var(--ouro-fundo) !important;
+  box-shadow: inset 0 0 0 1px var(--ouro);
+}
+
+.q-toggle__thumb::after {
+  box-shadow: none !important;
+}
+
+.q-toggle__inner--falsy .q-toggle__thumb::after {
+  background: var(--lodo) !important;
+}
+
+.q-pull-to-refresh__puller {
+  background: var(--rocha) !important;
+  color: var(--ouro) !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5) !important;
+}
+
+.q-field--outlined .q-field__control {
+  border-radius: var(--r-m);
+  &::before {
+    border-color: var(--veio-forte);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+// Ícone preenchido quando ativo
+.material-symbols-rounded.fill,
+[aria-pressed='true'] > .material-symbols-rounded,
+.on .material-symbols-rounded {
+  font-variation-settings: 'FILL' 1;
+}
